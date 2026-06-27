@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CUKURIN - Cari Barber Terbaik, Booking Dalam Sekejap</title>
+  
+  <!-- Fontshare for General Sans (Display) & Satoshi (Body) -->
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              DEFAULT: '#059669', // Emerald Green
+              hover: '#047857',
+            },
+            secondary: {
+              DEFAULT: '#0369A1', // Sky/Ocean Blue
+            },
+            customBg: '#F8FAFC',
+            surface: '#FFFFFF',
+            titleColor: '#0F172A',
+            bodyColor: '#64748B',
+            borderColor: '#E2E8F0',
+            success: '#059669',
+          },
+          fontFamily: {
+            display: ['General Sans', 'sans-serif'],
+            body: ['Satoshi', 'sans-serif'],
+          },
+          borderRadius: {
+            'card': '24px',
+          },
+          boxShadow: {
+            'premium': '0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.06)',
+            'premium-hover': '0 10px 25px rgba(0,0,0,0.04), 0 4px 10px rgba(0,0,0,0.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styles for Animations & Scrollbars -->
+  <style>
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'General Sans', sans-serif;
+      color: #0F172A;
+    }
+    body {
+      font-family: 'Satoshi', sans-serif;
+    }
+    
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    @keyframes pulse-glow {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.4); }
+      100% { box-shadow: 0 0 0 12px rgba(5, 150, 105, 0); }
+    }
+    .animate-pulse-glow {
+      animation: pulse-glow 2s infinite;
+    }
+
+    .transition-all-300 {
+      transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .gradient-membership {
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+    }
+
+    .glass-circle {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+      backdrop-filter: blur(10px);
+    }
+
+    .active-nav-item {
+      background-color: #ECFDF5;
+      color: #059669;
+      border-right: 4px solid #059669;
+    }
+  </style>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.395.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="bg-customBg text-bodyColor antialiased font-body min-h-screen flex flex-col md:flex-row relative">
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex flex-col w-64 bg-surface border-r border-borderColor fixed h-screen z-20">
+    <div class="h-18 flex items-center px-6 border-b border-borderColor gap-3" style="height: 72px;">
+      <div class="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center border border-emerald-100 shadow-sm">
+        <i data-lucide="scissors" class="text-primary w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="font-display font-bold text-xl leading-none text-titleColor tracking-tight">CUKURIN</h1>
+        <span class="text-[10px] text-primary font-medium tracking-wide uppercase">Barber Platform</span>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-6 space-y-1">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium text-sm transition-all-300 text-bodyColor hover:bg-slate-50 hover:text-titleColor">
+        <div class="flex items-center gap-3">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span>Dashboard</span>
+        </div>
+      </button>
+      <button onclick="switchTab('search')" id="nav-search" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium text-sm transition-all-300 text-bodyColor hover:bg-slate-50 hover:text-titleColor">
+        <div class="flex items-center gap-3">
+          <i data-lucide="scissors" class="w-5 h-5"></i>
+          <span>Cari Barber</span>
+        </div>
+      </button>
+      <button onclick="switchTab('bookings')" id="nav-bookings" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium text-sm transition-all-300 text-bodyColor hover:bg-slate-50 hover:text-titleColor">
+        <div class="flex items-center gap-3">
+          <i data-lucide="calendar" class="w-5 h-5"></i>
+          <span>Booking Saya</span>
+        </div>
+        <span id="badge-bookings-desktop" class="hidden bg-primary text-white text-[10px] px-2 py-0.5 rounded-full font-bold">1</span>
+      </button>
+      <button onclick="switchTab('favorites')" id="nav-favorites" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium text-sm transition-all-300 text-bodyColor hover:bg-slate-50 hover:text-titleColor">
+        <div class="flex items-center gap-3">
+          <i data-lucide="star" class="w-5 h-5"></i>
+          <span>Favorit</span>
+        </div>
+      </button>
+      <button onclick="switchTab('payments')" id="nav-payments" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium text-sm transition-all-300 text-bodyColor hover:bg-slate-50 hover:text-titleColor">
+        <div class="flex items-center gap-3">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span>Pembayaran</span>
+        </div>
+      </button>
+      <button onclick="switchTab('promo')" id="nav-promo" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium text-sm transition-all-300 text-bodyColor hover:bg-slate-50 hover:text-titleColor">
+        <div class="flex items-center gap-3">
+          <i data-lucide="gift" class="w-5 h-5"></i>
+          <span>Promo</span>
+        </div>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium text-sm transition-all-300 text-bodyColor hover:bg-slate-50 hover:text-titleColor">
+        <div class="flex items-center gap-3">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+          <span>Pengaturan</span>
+        </div>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-borderColor">
+      <div class="flex items-center gap-3 p-2 rounded-2xl bg-slate-50 border border-slate-100">
+        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
+          JD
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-xs font-semibold text-titleColor truncate">Joe Doe</h4>
+          <p id="sidebar-membership-status" class="text-[10px] text-bodyColor truncate">Silver Member</p>
+        </div>
+        <div class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-borderColor flex justify-around py-2 z-30 shadow-lg">
+    <button onclick="switchTab('dashboard')" id="mobile-nav-dashboard" class="flex flex-col items-center py-1 px-3 relative transition-all-300 text-slate-400">
+      <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px] font-medium">Dashboard</span>
+    </button>
+    <button onclick="switchTab('search')" id="mobile-nav-search" class="flex flex-col items-center py-1 px-3 relative transition-all-300 text-slate-400">
+      <i data-lucide="scissors" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px] font-medium">Cari</span>
+    </button>
+    <button onclick="switchTab('bookings')" id="mobile-nav-bookings" class="flex flex-col items-center py-1 px-3 relative transition-all-300 text-slate-400">
+      <i data-lucide="calendar" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px] font-medium">Booking</span>
+      <span id="badge-bookings-mobile" class="hidden absolute top-0 right-3 bg-primary text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">1</span>
+    </button>
+    <button onclick="switchTab('favorites')" id="mobile-nav-favorites" class="flex flex-col items-center py-1 px-3 relative transition-all-300 text-slate-400">
+      <i data-lucide="star" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px] font-medium">Favorit</span>
+    </button>
+    <button onclick="switchTab('payments')" id="mobile-nav-payments" class="flex flex-col items-center py-1 px-3 relative transition-all-300 text-slate-400">
+      <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+      <span class="text-[10px] font-medium">Dompet</span>
+    </button>
+  </nav>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 md:ml-64 pb-20 md:pb-8 flex flex-col min-h-screen">
+    
+    <!-- Top Header -->
+    <header class="sticky top-0 bg-surface/90 backdrop-blur-md h-18 border-b border-borderColor flex items-center justify-between px-4 md:px-8 z-10" style="height: 72px;">
+      <div class="flex items-center gap-3">
+        <div class="md:hidden w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center">
+          <i data-lucide="scissors" class="text-primary w-4.5 h-4.5"></i>
+        </div>
+        <div>
+          <span class="text-xs text-bodyColor hidden md:inline">Selamat Datang di</span>
+          <h2 class="font-display font-bold text-lg md:text-xl text-titleColor leading-tight">CUKURIN</h2>
+        </div>
+      </div>
+
+      <!-- Realtime Search bar linked directly to Cari Barber panel -->
+      <div class="hidden lg:flex items-center bg-slate-50 border border-borderColor rounded-full px-4 py-2 w-80 max-w-sm">
+        <i data-lucide="search" class="text-slate-400 w-4 h-4 mr-2"></i>
+        <input
+          type="text"
+          id="global-search-input"
+          placeholder="Cari layanan atau barber..."
+          class="bg-transparent border-none text-xs w-full focus:outline-none text-titleColor"
+          oninput="handleSearch(this.value)"
+        />
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- GoPay E-Wallet Badge -->
+        <div class="flex items-center bg-emerald-50/70 border border-emerald-100 rounded-full px-3 py-1.5 gap-2.5">
+          <div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+            <i data-lucide="wallet" class="text-white w-3 h-3"></i>
+          </div>
+          <div class="text-left">
+            <p class="text-[9px] text-emerald-800 font-semibold leading-none uppercase">GoPay</p>
+            <p id="header-wallet-balance" class="text-xs font-bold text-primary leading-tight">Rp250.000</p>
+          </div>
+          <button 
+            onclick="handleTopUp()"
+            class="p-1 hover:bg-emerald-100 rounded-full text-primary transition-all"
+            title="Top Up Saldo"
+          >
+            <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[3px]"></i>
+          </button>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button 
+            onclick="toggleNotifications()"
+            class="w-10 h-10 rounded-full bg-slate-50 hover:bg-slate-100 border border-borderColor flex items-center justify-center relative transition-all"
+          >
+            <i data-lucide="bell" class="text-slate-600 w-5 h-5"></i>
+            <span id="noti-unread-dot" class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-primary border-2 border-surface rounded-full"></span>
+          </button>
+
+          <!-- Notifications Popup -->
+          <div id="noti-popup" class="hidden absolute right-0 mt-2 w-72 bg-surface border border-borderColor rounded-3xl shadow-xl p-4 z-50">
+            <h4 class="font-display font-bold text-sm text-titleColor mb-3">Notifikasi</h4>
+            <div id="noti-list" class="space-y-2.5">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <button 
+          onclick="switchTab('settings')"
+          class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold border-2 border-emerald-100 shadow-sm"
+        >
+          JD
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="p-4 md:p-8 max-w-[1152px] w-full mx-auto space-y-8 flex-1">
+      
+      <!-- PANEL: DASHBOARD -->
+      <div id="panel-dashboard" class="space-y-8">
+        <!-- Hero Section -->
+        <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-[32px] p-6 md:p-10 text-white relative overflow-hidden shadow-lg border border-emerald-600">
+          <div class="absolute right-0 bottom-0 top-0 w-1/2 opacity-15 md:opacity-30 pointer-events-none flex items-center justify-center">
+            <i data-lucide="scissors" class="w-64 h-64 text-white stroke-[0.8px]"></i>
+          </div>
+
+          <div class="max-w-xl space-y-4 relative z-10">
+            <span class="bg-white/20 text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider">
+              Partner Pilihan Terbaik
+            </span>
+            <h2 class="font-display font-bold text-2xl md:text-4xl tracking-tight leading-tight">
+              Temukan Barber Favoritmu Hari Ini
+            </h2>
+            <p class="text-white/80 text-sm md:text-base max-w-md">
+              Booking tanpa antre, pilih barber terbaik di sekitarmu dengan CUKURIN.
+            </p>
+            <button
+              onclick="switchTab('search')"
+              class="bg-white text-primary hover:bg-slate-50 font-bold px-6 py-3 rounded-2xl text-sm transition-all shadow-md hover:scale-105 active:scale-95 animate-pulse-glow"
+            >
+              Cari Barber
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Active Booking Ticket Tracker (Dashboard Banner) -->
+        <div id="dashboard-active-booking-banner" class="hidden border border-emerald-200 bg-emerald-50/60 rounded-[24px] p-5 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white">
+              <i data-lucide="calendar" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="text-[10px] bg-primary/20 text-primary font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                Booking Aktif
+              </span>
+              <h4 id="dash-booking-barber" class="font-display font-bold text-base text-titleColor mt-1">
+                Barber King Premium
+              </h4>
+              <p id="dash-booking-services" class="text-xs text-bodyColor mt-0.5">
+                Haircut • 14:00
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+            <div class="text-left md:text-right">
+              <p class="text-[10px] text-bodyColor">Barber bersiap dalam</p>
+              <p id="dash-booking-timer" class="text-lg font-bold text-primary font-mono">15:00</p>
+            </div>
+            <button
+              onclick="switchTab('bookings')"
+              class="bg-primary text-white hover:bg-primary-hover font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-sm"
+            >
+              Lihat Tiket
+            </button>
+          </div>
+        </div>
+
+        <!-- Layout Grid for Cards and Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2 space-y-8">
+            
+            <!-- Quick Actions -->
+            <section class="space-y-4">
+              <h3 class="font-display font-bold text-lg text-titleColor">Layanan Cepat</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <button onclick="switchTab('search')" class="bg-primary text-white p-5 rounded-[24px] flex flex-col items-start text-left justify-between h-40 border border-emerald-600 shadow-premium transition-all-300 hover:-translate-y-1 hover:shadow-premium-hover group">
+                  <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center">
+                    <i data-lucide="scissors" class="text-white w-7 h-7"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-base leading-none mb-1">Book Now</h4>
+                    <p class="text-[10px] text-white/80 leading-tight">Pesan barber partner instan</p>
+                  </div>
+                </button>
+
+                <button onclick="handleQuickAction('nearby')" class="bg-white border border-borderColor p-5 rounded-[24px] flex flex-col items-start text-left justify-between h-40 shadow-premium transition-all-300 hover:-translate-y-1 hover:shadow-premium-hover group">
+                  <div class="w-12 h-12 rounded-2xl bg-sky-50 flex items-center justify-center">
+                    <i data-lucide="map-pin" class="text-secondary w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-base text-titleColor leading-none mb-1">Nearby</h4>
+                    <p class="text-[10px] text-bodyColor leading-tight">Barber terdekat dari lokasi Anda</p>
+                  </div>
+                </button>
+
+                <button onclick="switchTab('promo')" class="bg-white border border-borderColor p-5 rounded-[24px] flex flex-col items-start text-left justify-between h-40 shadow-premium transition-all-300 hover:-translate-y-1 hover:shadow-premium-hover group">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center">
+                    <i data-lucide="gift" class="text-amber-600 w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-base text-titleColor leading-none mb-1">Promo</h4>
+                    <p class="text-[10px] text-bodyColor leading-tight">Potongan harga eksklusif</p>
+                  </div>
+                </button>
+
+                <button onclick="switchTab('payments')" class="bg-white border border-borderColor p-5 rounded-[24px] flex flex-col items-start text-left justify-between h-40 shadow-premium transition-all-300 hover:-translate-y-1 hover:shadow-premium-hover group">
+                  <div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center">
+                    <i data-lucide="crown" class="text-purple-600 w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-base text-titleColor leading-none mb-1">Membership</h4>
+                    <p class="text-[10px] text-bodyColor leading-tight">Cek status member & benefit</p>
+                  </div>
+                </button>
+              </div>
+            </section>
+
+            <!-- Nearby Partners -->
+            <section class="space-y-4">
+              <div class="flex justify-between items-center">
+                <h3 class="font-display font-bold text-lg text-titleColor">Partner Terdekat</h3>
+                <button onclick="switchTab('search')" class="text-xs font-bold text-primary hover:text-primary-hover flex items-center gap-1">
+                  Lihat Semua <i data-lucide="chevron-right" class="w-3.5 h-3.5 mt-0.5"></i>
+                </button>
+              </div>
+
+              <div id="dashboard-barber-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Rendered Dynamically -->
+              </div>
+            </section>
+          </div>
+
+          <!-- Loyalty Card and Vouchers Side Area -->
+          <div class="space-y-8">
+            <!-- Loyalty Card -->
+            <section class="space-y-4">
+              <h3 class="font-display font-bold text-lg text-titleColor">Loyalty Card</h3>
+              <div class="gradient-membership text-white rounded-[24px] p-6 shadow-xl border border-slate-800 relative overflow-hidden h-64 flex flex-col justify-between group">
+                <div class="absolute -right-12 -top-12 w-36 h-36 rounded-full glass-circle pointer-events-none"></div>
+                <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full glass-circle pointer-events-none"></div>
+
+                <div class="flex justify-between items-start relative z-10">
+                  <div>
+                    <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-widest leading-none">
+                      CUKURIN Loyalty
+                    </span>
+                    <h4 id="loyalty-status" class="font-display font-bold text-lg mt-1 tracking-tight">Silver Member</h4>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+                    <i data-lucide="crown" class="text-emerald-400 w-4.5 h-4.5"></i>
+                  </div>
+                </div>
+
+                <div class="my-2 relative z-10">
+                  <span class="text-[10px] text-white/50 block">Poin Grooming Anda</span>
+                  <span class="text-3xl font-display font-bold text-white tracking-tight">
+                    <span id="loyalty-points">1.250</span> <span class="text-xs font-body font-normal text-white/70">Points</span>
+                  </span>
+                </div>
+
+                <div class="border-t border-white/10 pt-4 flex justify-between items-center relative z-10">
+                  <div class="space-y-1">
+                    <p class="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
+                      <i data-lucide="check" class="w-2.5 h-2.5"></i> Priority Booking
+                    </p>
+                    <p class="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
+                      <i data-lucide="check" class="w-2.5 h-2.5"></i> Exclusive Promo
+                    </p>
+                  </div>
+                  <button
+                    onclick="handleUpgradeMembership()"
+                    class="bg-primary text-white hover:bg-primary-hover font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md active:scale-95 animate-pulse-glow"
+                  >
+                    Upgrade Member
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Promos Voucher -->
+            <section class="space-y-4">
+              <h3 class="font-display font-bold text-sm text-titleColor">Voucher Untuk Anda</h3>
+              <div id="dashboard-vouchers-list" class="space-y-3">
+                <!-- Rendered Dynamically -->
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: SEARCH BARBER -->
+      <div id="panel-search" class="hidden space-y-8">
+        <div>
+          <h2 class="font-display font-bold text-3xl text-titleColor tracking-tight">Cari & Booking Barber</h2>
+          <p class="text-xs text-bodyColor mt-1">Pilih layanan grooming yang diinginkan dan temukan partner terbaik kami.</p>
+        </div>
+
+        <!-- 1. Layanan Grooming -->
+        <section class="space-y-4">
+          <h3 class="font-display font-bold text-lg text-titleColor">1. Pilih Layanan Grooming</h3>
+          <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Rendered Dynamically -->
+          </div>
+        </section>
+
+        <!-- 2. Barber Partners with Filter Chips -->
+        <section class="space-y-4">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <h3 class="font-display font-bold text-lg text-titleColor">2. Pilih Barber Partner Terbaik</h3>
+            
+            <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1">
+              <button onclick="setBarberFilter('all')" id="filter-all" class="text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-primary text-white border-primary shadow-sm">
+                Semua Partner
+              </button>
+              <button onclick="setBarberFilter('terdekat')" id="filter-terdekat" class="text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-white border-borderColor text-bodyColor hover:bg-slate-50">
+                Terdekat
+              </button>
+              <button onclick="setBarberFilter('rating')" id="filter-rating" class="text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-white border-borderColor text-bodyColor hover:bg-slate-50">
+                Rating 4.8+
+              </button>
+              <button onclick="setBarberFilter('buka')" id="filter-buka" class="text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-white border-borderColor text-bodyColor hover:bg-slate-50">
+                Available Now
+              </button>
+            </div>
+          </div>
+
+          <div id="search-barber-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Rendered Dynamically -->
+          </div>
+        </section>
+
+        <!-- Floating Selection Cart Bar -->
+        <div id="floating-cart" class="hidden fixed bottom-16 md:bottom-6 left-4 right-4 md:left-auto md:right-8 bg-surface border border-borderColor rounded-3xl p-4 shadow-2xl flex items-center justify-between gap-6 z-40 max-w-md w-full animate-slideUp">
+          <div class="text-left">
+            <span id="cart-item-count" class="text-[10px] text-bodyColor font-medium">0 Layanan Terpilih</span>
+            <h4 id="cart-total-price" class="text-lg font-display font-bold text-primary mt-0.5">Rp0</h4>
+          </div>
+          <button
+            onclick="handleProceedToCheckout()"
+            class="bg-primary text-white hover:bg-primary-hover font-bold text-sm px-6 py-3 rounded-2xl shadow-md transition-all active:scale-95 animate-pulse-glow flex items-center gap-2"
+          >
+            Lanjut Booking <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL: MY BOOKINGS -->
+      <div id="panel-bookings" class="hidden space-y-8">
+        <div>
+          <h2 class="font-display font-bold text-3xl text-titleColor tracking-tight">Booking Saya</h2>
+          <p class="text-xs text-bodyColor mt-1">Lacak status pesanan potong rambut dan riwayat transaksi grooming Anda.</p>
+        </div>
+
+        <!-- Rendered Dynamically (Ticket layout + History) -->
+        <div id="bookings-panel-container">
+          <!-- Dynamically Rendered Empty/Active Ticket + History Lists -->
+        </div>
+      </div>
+
+      <!-- PANEL: FAVORITES -->
+      <div id="panel-favorites" class="hidden space-y-8">
+        <div>
+          <h2 class="font-display font-bold text-3xl text-titleColor tracking-tight">Barbershop Favorit</h2>
+          <p class="text-xs text-bodyColor mt-1">Akses cepat ke barbershop langganan pilihan Anda.</p>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Rendered Dynamically -->
+        </div>
+      </div>
+
+      <!-- PANEL: PAYMENTS & WALLET -->
+      <div id="panel-payments" class="hidden space-y-8">
+        <div>
+          <h2 class="font-display font-bold text-3xl text-titleColor tracking-tight">Pembayaran & E-Wallet</h2>
+          <p class="text-xs text-bodyColor mt-1">Kelola saldo GoPay Anda, poin loyalty CUKURIN, dan lacak riwayat keuangan.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="space-y-6">
+            <!-- GoPay balance card -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-[24px] p-6 shadow-lg border border-emerald-600 flex justify-between items-center">
+              <div class="space-y-2">
+                <span class="text-[10px] uppercase font-bold text-emerald-100">Saldo GoPay Utama</span>
+                <h3 id="payments-wallet-balance" class="text-3xl font-display font-bold">Rp250.000</h3>
+                <p class="text-[10px] text-emerald-100/80">Terhubung ke CUKURIN Pay</p>
+              </div>
+              <button 
+                onclick="handleTopUp()"
+                class="bg-white text-primary hover:bg-slate-50 font-bold text-xs px-5 py-3 rounded-2xl shadow transition-all active:scale-95"
+              >
+                Top Up Rp100k
+              </button>
+            </div>
+
+            <!-- Loyalty points card -->
+            <div class="bg-slate-900 text-white rounded-[24px] p-6 shadow-lg border border-slate-800 flex justify-between items-center">
+              <div class="space-y-2">
+                <span class="text-[10px] uppercase font-bold text-slate-400">Poin Loyalty CUKURIN</span>
+                <h3 class="text-3xl font-display font-bold text-amber-400">
+                  <span id="payments-points">1.250</span> <span class="text-xs text-white/50 font-body">PTS</span>
+                </h3>
+                <p id="payments-membership-status" class="text-[10px] text-slate-400">Status level: Silver Member</p>
+              </div>
+              <button 
+                onclick="handleUpgradeMembership()"
+                class="bg-amber-500 text-slate-950 hover:bg-amber-400 font-bold text-xs px-5 py-3 rounded-2xl shadow transition-all active:scale-95"
+              >
+                Tukarkan Poin
+              </button>
+            </div>
+          </div>
+
+          <!-- Transaction Ledger -->
+          <div class="bg-surface border border-borderColor rounded-[24px] p-6 shadow-premium">
+            <h3 class="font-display font-bold text-base text-titleColor mb-4">Mutasi Transaksi Dompet</h3>
+            <div id="payments-ledger-list" class="space-y-4">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: PROMO CATALOG -->
+      <div id="panel-promo" class="hidden space-y-8">
+        <div>
+          <h2 class="font-display font-bold text-3xl text-titleColor tracking-tight">Katalog Promo Spesial</h2>
+          <p class="text-xs text-bodyColor mt-1">Cari voucher potongan harga grooming dan hemat tagihan potong rambut Anda.</p>
+        </div>
+
+        <div id="promo-catalog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Rendered Dynamically -->
+        </div>
+      </div>
+
+      <!-- PANEL: SETTINGS -->
+      <div id="panel-settings" class="hidden space-y-8">
+        <div>
+          <h2 class="font-display font-bold text-3xl text-titleColor tracking-tight">Pengaturan Akun</h2>
+          <p class="text-xs text-bodyColor mt-1">Kelola preferensi akun, integrasi dompet digital, dan notifikasi.</p>
+        </div>
+
+        <div class="bg-surface border border-borderColor rounded-[24px] p-6 shadow-premium max-w-xl space-y-6">
+          <div class="flex items-center gap-4 border-b border-slate-100 pb-6">
+            <div class="w-16 h-16 rounded-full bg-emerald-600 text-white font-bold text-2xl flex items-center justify-center">JD</div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-titleColor">Joe Doe</h3>
+              <p class="text-xs text-bodyColor">joe.doe@gmail.com • +62 812-3456-7890</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h4 class="font-display font-bold text-sm text-titleColor">Preferensi Akun</h4>
+            <div class="space-y-3">
+              <label class="flex items-center justify-between p-3 bg-slate-50 border border-borderColor rounded-2xl text-xs text-titleColor font-semibold cursor-pointer">
+                <span>Notifikasi WhatsApp Real-time</span>
+                <input type="checkbox" checked class="accent-primary w-4 h-4 cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between p-3 bg-slate-50 border border-borderColor rounded-2xl text-xs text-titleColor font-semibold cursor-pointer">
+                <span>Metode Pembayaran Default (GoPay)</span>
+                <input type="checkbox" checked class="accent-primary w-4 h-4 cursor-pointer" />
+              </label>
+            </div>
+          </div>
+
+          <button 
+            onclick="alert('Pengaturan berhasil disimpan!')"
+            class="bg-primary text-white hover:bg-primary-hover font-bold text-xs px-5 py-3 rounded-2xl w-full text-center transition-all"
+          >
+            Simpan Pengaturan
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Checkout Modal Backdrop -->
+  <div id="checkout-modal-backdrop" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center p-4">
+    <!-- Modal Sheet -->
+    <div class="bg-surface rounded-t-[32px] rounded-b-[32px] w-full max-w-lg overflow-hidden shadow-2xl border border-borderColor flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="p-6 border-b border-borderColor flex justify-between items-center">
+        <div>
+          <h3 class="font-display font-bold text-lg text-titleColor">Checkout Booking</h3>
+          <p class="text-[11px] text-bodyColor mt-0.5">Selesaikan pemesanan salon rambut Anda.</p>
+        </div>
+        <button 
+          onclick="closeCheckoutModal()"
+          class="w-8 h-8 rounded-full bg-slate-50 border border-borderColor flex items-center justify-center text-slate-500 hover:bg-slate-100 font-bold"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="checkout-modal-body" class="p-6 overflow-y-auto flex-1 space-y-6">
+        <!-- Rendered Dynamically depending on checkoutStep -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Logic -->
+  <script>
+    // --- Data Arrays ---
+    const barbersData = [
+      {
+        id: 1,
+        name: "Barber King Premium",
+        rating: 4.9,
+        reviews: 850,
+        distance: 0.8,
+        status: "Available Now",
+        waitTime: 5,
+        image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=600"
+      },
+      {
+        id: 2,
+        name: "Gentleman Cuts",
+        rating: 4.8,
+        reviews: 420,
+        distance: 1.2,
+        status: "Busy",
+        waitTime: 20,
+        image: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&q=80&w=600"
+      },
+      {
+        id: 3,
+        name: "Urban Fade Studio",
+        rating: 4.7,
+        reviews: 320,
+        distance: 2.5,
+        status: "Available",
+        waitTime: 10,
+        image: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&q=80&w=600"
+      }
+    ];
+
+    const servicesData = [
+      {
+        id: 's1',
+        name: "Haircut",
+        price: 35000,
+        description: "Potong rambut profesional sesuai gaya pilihan.",
+        icon: "scissors"
+      },
+      {
+        id: 's2',
+        name: "Hair Wash",
+        price: 15000,
+        description: "Cuci rambut dengan shampoo premium.",
+        icon: "droplets"
+      },
+      {
+        id: 's3',
+        name: "Haircut + Wash",
+        price: 45000,
+        description: "Paket hemat untuk penampilan maksimal.",
+        icon: "sparkles"
+      },
+      {
+        id: 's4',
+        name: "Hair Styling",
+        price: 25000,
+        description: "Styling menggunakan pomade atau clay premium.",
+        icon: "brush"
+      },
+      {
+        id: 's5',
+        name: "Beard Trim",
+        price: 20000,
+        description: "Rapikan jenggot dengan hasil presisi.",
+        icon: "scissors"
+      }
+    ];
+
+    const promosData = [
+      {
+        code: "POTONGHEMAT",
+        name: "Hemat 20%",
+        value: 0.20,
+        type: "percentage",
+        minPurchase: 30000,
+        desc: "Diskon 20% untuk semua layanan grooming."
+      },
+      {
+        code: "NEWUSER",
+        name: "Potongan Rp10.000",
+        value: 10000,
+        type: "fixed",
+        minPurchase: 35000,
+        desc: "Voucher khusus pengguna baru CUKURIN."
+      },
+      {
+        code: "GROOMINGMAX",
+        name: "Potongan Rp15.000",
+        value: 15000,
+        type: "fixed",
+        minPurchase: 45000,
+        desc: "Diskon ekstra untuk pemesanan paket lengkap."
+      }
+    ];
+
+    // --- State Management ---
+    const state = {
+      activeTab: 'dashboard',
+      walletBalance: 250000,
+      points: 1250,
+      membershipStatus: 'Silver Member',
+      notifications: [
+        { id: 1, text: "Promo potongan Rp10.000 menantimu!", read: false },
+        { id: 2, text: "Membership Silver diaktifkan. Nikmati keuntungannya!", read: true }
+      ],
+      selectedServices: [],
+      activeBooking: null,
+      bookingTimeRemaining: 0,
+      bookingsList: [],
+      favoriteBarbers: [1], // Default favorite Barber King Premium
+      
+      // Checkout Modal state
+      checkoutStep: 1,
+      chosenBarber: null,
+      chosenDate: 'Hari ini',
+      chosenTime: '14:00',
+      chosenPayment: 'gopay',
+      promoCodeInput: '',
+      appliedDiscount: 0,
+      appliedPromoName: '',
+      checkoutError: '',
+      isProcessingPayment: false,
+      
+      // Filters
+      barberFilter: 'all',
+      searchQuery: ''
+    };
+
+    // --- Tab Switching ---
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      
+      // Hide all panels
+      document.querySelectorAll('[id^="panel-"]').forEach(el => el.classList.add('hidden'));
+      // Show active panel
+      const targetPanel = document.getElementById(`panel-${tabId}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      // Update Desktop Sidebar Active states
+      document.querySelectorAll('[id^="nav-"]').forEach(el => el.classList.remove('active-nav-item'));
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) activeNav.classList.add('active-nav-item');
+
+      // Update Mobile Nav Active states
+      document.querySelectorAll('[id^="mobile-nav-"]').forEach(el => {
+        el.classList.remove('text-primary');
+        el.classList.add('text-slate-400');
+      });
+      const activeMobileNav = document.getElementById(`mobile-nav-${tabId}`);
+      if (activeMobileNav) {
+        activeMobileNav.classList.add('text-primary');
+        activeMobileNav.classList.remove('text-slate-400');
+      }
+
+      window.scrollTo(0,0);
+      renderAll();
+    }
+
+    // --- Quick action handler ---
+    function handleQuickAction(action) {
+      if (action === 'nearby') {
+        state.barberFilter = 'terdekat';
+        switchTab('search');
+        // Update filter chips highlight
+        document.querySelectorAll('[id^="filter-"]').forEach(el => {
+          el.className = "text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-white border-borderColor text-bodyColor hover:bg-slate-50";
+        });
+        document.getElementById('filter-terdekat').className = "text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-primary text-white border-primary shadow-sm";
+      }
+    }
+
+    // --- E-Wallet Simulation ---
+    function handleTopUp() {
+      state.walletBalance += 100000;
+      alert("Saldo GoPay berhasil di-top up sebesar Rp100.000!");
+      renderAll();
+    }
+
+    // --- Loyalty Upgrade ---
+    function handleUpgradeMembership() {
+      if (state.points >= 2000) {
+        state.membershipStatus = 'Gold Member';
+        state.points -= 2000;
+        alert("Selamat! Level Anda naik menjadi Gold Member! Nikmati prioritas booking dan promo grooming cashback 10%!");
+      } else {
+        alert("Poin Anda belum mencukupi (Minimum 2.000 Poin). Selesaikan pesanan grooming untuk mendapatkan lebih banyak poin!");
+      }
+      renderAll();
+    }
+
+    // --- Favorite Barber Toggling ---
+    function toggleFavorite(barberId, event) {
+      if (event) event.stopPropagation();
+      const index = state.favoriteBarbers.indexOf(barberId);
+      if (index > -1) {
+        state.favoriteBarbers.splice(index, 1);
+      } else {
+        state.favoriteBarbers.push(barberId);
+      }
+      renderAll();
+    }
+
+    // --- Service Catalog selection ---
+    function toggleServiceSelect(serviceId) {
+      const service = servicesData.find(s => s.id === serviceId);
+      const index = state.selectedServices.findIndex(s => s.id === serviceId);
+      
+      if (index > -1) {
+        state.selectedServices.splice(index, 1);
+      } else {
+        state.selectedServices.push(service);
+      }
+      renderAll();
+    }
+
+    // --- Search filter ---
+    function handleSearch(val) {
+      state.searchQuery = val;
+      if (state.activeTab !== 'search') {
+        switchTab('search');
+        // Set search input value in Search page if switched
+        const searchBar = document.getElementById('global-search-input');
+        if (searchBar) searchBar.value = val;
+      }
+      renderSearchPanel();
+    }
+
+    function setBarberFilter(filterId) {
+      state.barberFilter = filterId;
+      
+      // Update chips class
+      document.querySelectorAll('[id^="filter-"]').forEach(el => {
+        el.className = "text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-white border-borderColor text-bodyColor hover:bg-slate-50";
+      });
+      const targetChip = document.getElementById(`filter-${filterId}`);
+      if (targetChip) {
+        targetChip.className = "text-xs font-semibold px-4 py-2 rounded-full border flex-shrink-0 transition-all bg-primary text-white border-primary shadow-sm";
+      }
+      
+      renderSearchPanel();
+    }
+
+    // --- Notifications Toggling ---
+    function toggleNotifications() {
+      const popup = document.getElementById('noti-popup');
+      popup.classList.toggle('hidden');
+      
+      // Mark all read
+      state.notifications.forEach(n => n.read = true);
+      document.getElementById('noti-unread-dot').classList.add('hidden');
+      renderNotifications();
+    }
+
+    // --- Clipboard Simulator ---
+    function copyPromoCode(code) {
+      alert(`Kode Promo "${code}" disalin! Gunakan saat checkout untuk mendapatkan potongan harga.`);
+      state.promoCodeInput = code;
+      renderAll();
+    }
+
+    // --- Ticket Direction & WhatsApp Call ---
+    function openMapDirections(barberName) {
+      alert(`Membuka peta rute navigasi menuju ${barberName}...`);
+    }
+
+    function contactBarberWhatsApp() {
+      alert("Menghubungi Barber via WhatsApp: +62 812-3456-7890");
+    }
+
+    // --- Live countdown timer ---
+    let countdownInterval = null;
+    function startCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      
+      countdownInterval = setInterval(() => {
+        if (state.bookingTimeRemaining > 0) {
+          state.bookingTimeRemaining -= 1;
+          
+          // Update live elements if visible
+          const timerEl = document.getElementById('dash-booking-timer');
+          if (timerEl) timerEl.textContent = formatTime(state.bookingTimeRemaining);
+          
+          const ticketTimerEl = document.getElementById('ticket-countdown-timer');
+          if (ticketTimerEl) ticketTimerEl.textContent = formatTime(state.bookingTimeRemaining);
+        } else {
+          clearInterval(countdownInterval);
+          if (state.activeBooking) {
+            state.activeBooking.status = 'Siap Dilayani';
+            renderAll();
+          }
+        }
+      }, 1000);
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // --- Checkout Modal Flow ---
+    function handleProceedToCheckout() {
+      if (state.selectedServices.length === 0) {
+        alert("Pilih minimal 1 layanan grooming terlebih dahulu!");
+        return;
+      }
+      state.chosenBarber = barbersData[0];
+      state.checkoutStep = 1;
+      state.checkoutError = '';
+      state.promoCodeInput = '';
+      state.appliedDiscount = 0;
+      state.appliedPromoName = '';
+      openCheckoutModal();
+    }
+
+    function selectBarberFromCard(barberId) {
+      if (state.selectedServices.length === 0) {
+        alert("Pilih minimal 1 layanan grooming di atas terlebih dahulu!");
+        return;
+      }
+      state.chosenBarber = barbersData.find(b => b.id === barberId);
+      state.checkoutStep = 1;
+      state.checkoutError = '';
+      state.promoCodeInput = '';
+      state.appliedDiscount = 0;
+      state.appliedPromoName = '';
+      openCheckoutModal();
+    }
+
+    function openCheckoutModal() {
+      document.getElementById('checkout-modal-backdrop').classList.remove('hidden');
+      renderCheckoutModal();
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal-backdrop').classList.add('hidden');
+    }
+
+    function setCheckoutStep(step) {
+      state.checkoutStep = step;
+      renderCheckoutModal();
+    }
+
+    function applyCheckoutPromo() {
+      const codeInput = document.getElementById('promo-input-field').value.trim().toUpperCase();
+      state.promoCodeInput = codeInput;
+      
+      const foundPromo = promosData.find(p => p.code.toUpperCase() === codeInput);
+      if (!foundPromo) {
+        state.checkoutError = "Kode promo tidak valid";
+        state.appliedDiscount = 0;
+        state.appliedPromoName = '';
+        renderCheckoutModal();
+        return;
+      }
+
+      const subtotal = state.selectedServices.reduce((acc, curr) => acc + curr.price, 0);
+      if (subtotal < foundPromo.minPurchase) {
+        state.checkoutError = `Minimal transaksi Rp${foundPromo.minPurchase.toLocaleString('id-ID')} untuk promo ini`;
+        state.appliedDiscount = 0;
+        state.appliedPromoName = '';
+        renderCheckoutModal();
+        return;
+      }
+
+      let discount = 0;
+      if (foundPromo.type === 'percentage') {
+        discount = Math.round(subtotal * foundPromo.value);
+      } else {
+        discount = foundPromo.value;
+      }
+
+      state.appliedDiscount = discount;
+      state.appliedPromoName = foundPromo.name;
+      state.checkoutError = '';
+      renderCheckoutModal();
+    }
+
+    function confirmCheckoutPayment() {
+      const subtotal = state.selectedServices.reduce((acc, curr) => acc + curr.price, 0);
+      const total = Math.max(0, subtotal - state.appliedDiscount);
+      
+      if (state.chosenPayment === 'gopay' && state.walletBalance < total) {
+        state.checkoutError = "Saldo GoPay tidak mencukupi untuk melakukan transaksi.";
+        renderCheckoutModal();
+        return;
+      }
+
+      state.isProcessingPayment = true;
+      state.checkoutError = '';
+      renderCheckoutModal();
+
+      setTimeout(() => {
+        state.isProcessingPayment = false;
+        
+        // Deduct balance
+        if (state.chosenPayment === 'gopay') {
+          state.walletBalance -= total;
+        }
+
+        // Add Points
+        const earnedPoints = Math.floor(total / 100);
+        state.points += earnedPoints;
+
+        // Generate Booking Object
+        const newBooking = {
+          id: `CKR-${Math.floor(100000 + Math.random() * 900000)}`,
+          barber: state.chosenBarber,
+          services: [...state.selectedServices],
+          date: state.chosenDate,
+          time: state.chosenTime,
+          paymentMethod: state.chosenPayment,
+          subtotal: subtotal,
+          discount: state.appliedDiscount,
+          total: total,
+          pointsEarned: earnedPoints,
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          status: 'Menunggu Antrean'
+        };
+
+        state.bookingTimeRemaining = state.chosenBarber.waitTime * 60;
+        state.activeBooking = newBooking;
+        state.bookingsList.unshift(newBooking);
+
+        // Reset Selection Cart
+        state.selectedServices = [];
+        
+        // Go to success step
+        state.checkoutStep = 3;
+        startCountdown();
+        renderAll();
+      }, 1500);
+    }
+
+    // --- DOM Rendering Engine ---
+    function renderAll() {
+      renderHeader();
+      renderSidebar();
+      renderNotifications();
+      
+      if (state.activeTab === 'dashboard') {
+        renderDashboardPanel();
+      } else if (state.activeTab === 'search') {
+        renderSearchPanel();
+      } else if (state.activeTab === 'bookings') {
+        renderBookingsPanel();
+      } else if (state.activeTab === 'favorites') {
+        renderFavoritesPanel();
+      } else if (state.activeTab === 'payments') {
+        renderPaymentsPanel();
+      } else if (state.activeTab === 'promo') {
+        renderPromoPanel();
+      }
+      
+      lucide.createIcons();
+    }
+
+    function renderHeader() {
+      document.getElementById('header-wallet-balance').textContent = `Rp${state.walletBalance.toLocaleString('id-ID')}`;
+    }
+
+    function renderSidebar() {
+      document.getElementById('sidebar-membership-status').textContent = state.membershipStatus;
+      
+      // Bookings Notification badge
+      const desktopBadge = document.getElementById('badge-bookings-desktop');
+      const mobileBadge = document.getElementById('badge-bookings-mobile');
+      
+      if (state.activeBooking) {
+        desktopBadge.textContent = "1";
+        desktopBadge.classList.remove('hidden');
+        mobileBadge.textContent = "1";
+        mobileBadge.classList.remove('hidden');
+      } else {
+        desktopBadge.classList.add('hidden');
+        mobileBadge.classList.add('hidden');
+      }
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('noti-list');
+      const dot = document.getElementById('noti-unread-dot');
+      
+      const hasUnread = state.notifications.some(n => !n.read);
+      if (hasUnread) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+
+      list.innerHTML = state.notifications.map(n => `
+        <div class="p-2.5 rounded-2xl border text-xs ${n.read ? 'bg-surface border-slate-100' : 'bg-emerald-50/40 border-emerald-100/50'}">
+          <p class="${n.read ? 'text-bodyColor' : 'text-titleColor font-medium'}">${n.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderDashboardPanel() {
+      // 1. Dashboard active ticket banner
+      const banner = document.getElementById('dashboard-active-booking-banner');
+      if (state.activeBooking) {
+        banner.classList.remove('hidden');
+        document.getElementById('dash-booking-barber').textContent = state.activeBooking.barber.name;
+        document.getElementById('dash-booking-services').textContent = `${state.activeBooking.services.map(s => s.name).join(', ')} • ${state.activeBooking.time} WIB`;
+        document.getElementById('dash-booking-timer').textContent = formatTime(state.bookingTimeRemaining);
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // 2. Loyalty values
+      document.getElementById('loyalty-status').textContent = state.membershipStatus;
+      document.getElementById('loyalty-points').textContent = state.points.toLocaleString('id-ID');
+
+      // 3. Render top 2 nearest barbers
+      const grid = document.getElementById('dashboard-barber-grid');
+      grid.innerHTML = barbersData.slice(0, 2).map(barber => {
+        const isFav = state.favoriteBarbers.includes(barber.id);
+        return `
+          <div class="bg-surface border border-borderColor rounded-[24px] p-4 shadow-premium flex gap-4 transition-all-300 hover:shadow-premium-hover hover:scale-[1.02]">
+            <div class="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 relative">
+              <img src="${barber.image}" alt="${barber.name}" class="w-full h-full object-cover transition-all duration-300 hover:scale-110" />
+            </div>
+
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start">
+                  <h4 class="font-display font-bold text-sm text-titleColor truncate pr-2">${barber.name}</h4>
+                  <button onclick="toggleFavorite(${barber.id}, event)" class="text-amber-400 hover:scale-110 transition-all">
+                    <i data-lucide="star" class="w-4.5 h-4.5 ${isFav ? 'fill-amber-400' : ''}"></i>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1.5 mt-1 text-xs">
+                  <i data-lucide="star" class="text-amber-400 fill-amber-400 w-3.5 h-3.5"></i>
+                  <span class="font-bold text-titleColor">${barber.rating}</span>
+                  <span class="text-bodyColor">(${barber.reviews} ulasan)</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-slate-100 pt-2 mt-2">
+                <div class="flex items-center gap-1 text-[11px] text-bodyColor">
+                  <i data-lucide="map-pin" class="text-slate-400 w-3 h-3"></i>
+                  <span>${barber.distance} km</span>
+                </div>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                  barber.status === 'Available Now' || barber.status === 'Available'
+                    ? 'bg-emerald-50 text-primary border border-emerald-100'
+                    : 'bg-amber-50 text-amber-600 border border-amber-100'
+                }">${barber.status}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. Render top vouchers
+      const vouchersList = document.getElementById('dashboard-vouchers-list');
+      vouchersList.innerHTML = promosData.slice(0, 2).map(promo => `
+        <div class="bg-white border border-borderColor rounded-2xl p-3 shadow-premium flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-primary flex-shrink-0">
+              <i data-lucide="gift" class="w-5 h-5"></i>
+            </div>
+            <div class="text-left">
+              <h5 class="font-display font-bold text-xs text-titleColor leading-tight">${promo.name}</h5>
+              <p class="text-[10px] text-bodyColor mt-0.5">Kode: <span class="font-mono font-bold text-slate-700">${promo.code}</span></p>
+            </div>
+          </div>
+          <button
+            onclick="copyPromoCode('${promo.code}')"
+            class="bg-emerald-50 text-primary border border-emerald-100 hover:bg-primary hover:text-white transition-all text-[10px] font-bold px-3 py-1.5 rounded-lg"
+          >
+            Gunakan
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderSearchPanel() {
+      // 1. Render Layanan Grooming
+      const servicesGrid = document.getElementById('services-grid');
+      servicesGrid.innerHTML = servicesData.map(service => {
+        const isSelected = state.selectedServices.some(s => s.id === service.id);
+        return `
+          <div
+            onclick="toggleServiceSelect('${service.id}')"
+            class="bg-surface border p-5 rounded-[24px] cursor-pointer flex flex-col justify-between h-48 transition-all-300 hover:scale-[1.03] hover:-translate-y-1 shadow-premium hover:shadow-premium-hover ${
+              isSelected
+                ? 'border-primary ring-2 ring-emerald-500/25 bg-emerald-50/20'
+                : 'border-borderColor hover:border-slate-300'
+            }"
+          >
+            <div class="flex justify-between items-start">
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center ${
+                isSelected ? 'bg-primary text-white' : 'bg-emerald-50 text-primary'
+              }">
+                <i data-lucide="${service.icon}" class="w-6 h-6"></i>
+              </div>
+              ${isSelected ? `
+                <div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-white">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="mt-4 text-left">
+              <h4 class="font-display font-bold text-base text-titleColor leading-tight truncate">${service.name}</h4>
+              <p class="text-[10px] text-bodyColor leading-tight line-clamp-2 mt-1 min-h-[30px]">${service.description}</p>
+            </div>
+
+            <div class="border-t border-slate-100/80 pt-2.5 mt-2.5 flex justify-between items-center">
+              <span class="text-[10px] text-bodyColor">Mulai dari</span>
+              <span class="text-sm font-display font-bold text-primary">Rp${service.price.toLocaleString('id-ID')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Render Barber list
+      const searchBarberGrid = document.getElementById('search-barber-grid');
+      const filteredBarbers = barbersData
+        .filter(b => {
+          if (state.searchQuery) {
+            return b.name.toLowerCase().includes(state.searchQuery.toLowerCase());
+          }
+          return true;
+        })
+        .filter(b => {
+          if (state.barberFilter === 'terdekat') return b.distance <= 1.5;
+          if (state.barberFilter === 'rating') return b.rating >= 4.8;
+          if (state.barberFilter === 'buka') return b.status === 'Available Now' || b.status === 'Available';
+          return true;
+        });
+
+      searchBarberGrid.innerHTML = filteredBarbers.map(barber => {
+        const isFav = state.favoriteBarbers.includes(barber.id);
+        return `
+          <div class="bg-surface border border-borderColor rounded-[24px] overflow-hidden shadow-premium transition-all-300 hover:shadow-premium-hover hover:scale-[1.02] flex flex-col justify-between group">
+            <div class="h-40 bg-slate-200 relative overflow-hidden">
+              <img src="${barber.image}" alt="${barber.name}" class="w-full h-full object-cover transition-all duration-500 group-hover:scale-110" />
+              
+              <button
+                onclick="toggleFavorite(${barber.id}, event)"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/80 hover:bg-white backdrop-blur-md flex items-center justify-center text-amber-500 shadow-md transition-all active:scale-90"
+              >
+                <i data-lucide="star" class="w-5 h-5 ${isFav ? 'fill-amber-400' : ''}"></i>
+              </button>
+
+              <div class="absolute bottom-4 left-4 bg-black/50 text-white backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-1">
+                <i data-lucide="map-pin" class="text-white w-3 h-3"></i>
+                <span>${barber.distance} km</span>
+              </div>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div class="space-y-2 text-left">
+                <div class="flex justify-between items-center">
+                  <h4 class="font-display font-bold text-lg text-titleColor">${barber.name}</h4>
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                    barber.status === 'Available Now' || barber.status === 'Available'
+                      ? 'bg-emerald-50 text-primary border border-emerald-100'
+                      : 'bg-amber-50 text-amber-600 border border-amber-100'
+                  }">${barber.status}</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 text-xs">
+                  <i data-lucide="star" class="text-amber-400 fill-amber-400 w-4 h-4"></i>
+                  <span class="font-bold text-titleColor">${barber.rating}</span>
+                  <span class="text-bodyColor">(${barber.reviews} reviews)</span>
+                </div>
+              </div>
+
+              <div class="border-t border-slate-100 pt-4 mt-4 flex justify-between items-center">
+                <div class="flex items-center gap-1.5 text-xs text-bodyColor">
+                  <i data-lucide="clock" class="text-slate-400 w-4.5 h-4.5"></i>
+                  <span>Antrean: <strong class="text-titleColor font-bold">${barber.waitTime} mnt</strong></span>
+                </div>
+
+                <button
+                  onclick="selectBarberFromCard(${barber.id})"
+                  class="bg-primary text-white hover:bg-primary-hover font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-sm"
+                >
+                  Pilih Barber
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Floating cart state
+      const subtotal = state.selectedServices.reduce((acc, curr) => acc + curr.price, 0);
+      const cart = document.getElementById('floating-cart');
+      if (state.selectedServices.length > 0) {
+        cart.classList.remove('hidden');
+        document.getElementById('cart-item-count').textContent = `${state.selectedServices.length} Layanan Terpilih`;
+        document.getElementById('cart-total-price').textContent = `Rp${subtotal.toLocaleString('id-ID')}`;
+      } else {
+        cart.classList.add('hidden');
+      }
+    }
+
+    function renderBookingsPanel() {
+      const container = document.getElementById('bookings-panel-container');
+      
+      if (!state.activeBooking && state.bookingsList.length === 0) {
+        container.innerHTML = `
+          <div class="bg-surface border border-borderColor rounded-[32px] p-12 text-center max-w-xl mx-auto shadow-premium flex flex-col items-center justify-center space-y-6">
+            <div class="w-24 h-24 rounded-full bg-emerald-50 flex items-center justify-center text-primary">
+              <i data-lucide="calendar" class="w-12 h-12"></i>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="font-display font-bold text-xl text-titleColor">Belum Ada Booking</h3>
+              <p class="text-sm text-bodyColor max-w-sm mx-auto">
+                Mulai booking barber favoritmu untuk tampil lebih percaya diri dan rapi sekarang.
+              </p>
+            </div>
+
+            <button
+              onclick="switchTab('search')"
+              class="bg-primary text-white hover:bg-primary-hover font-bold text-sm px-6 py-3 rounded-2xl transition-all shadow-md active:scale-95 animate-pulse-glow"
+            >
+              Cari Barber Sekarang
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      let activeTicketHTML = '';
+      if (state.activeBooking) {
+        activeTicketHTML = `
+          <div class="bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-[24px] shadow-2xl border border-slate-800 overflow-hidden relative mb-8">
+            <div class="absolute -left-12 -top-12 w-32 h-32 rounded-full bg-emerald-500/10 blur-xl pointer-events-none"></div>
+            <div class="absolute -right-12 -bottom-12 w-32 h-32 rounded-full bg-emerald-500/10 blur-xl pointer-events-none"></div>
+
+            <div class="p-6 border-b border-white/10 flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">
+                  Live Booking Ticket
+                </span>
+              </div>
+              <span class="text-xs text-white/50 font-mono font-bold">${state.activeBooking.id}</span>
+            </div>
+
+            <div class="p-6 space-y-6">
+              <div class="text-center bg-white/5 border border-white/10 rounded-2xl py-4 px-2">
+                <span class="text-xs text-white/60 block">Status: ${state.activeBooking.status}</span>
+                <span id="ticket-countdown-timer" class="text-3xl md:text-4xl font-display font-bold text-primary font-mono tracking-wider block mt-1">
+                  ${formatTime(state.bookingTimeRemaining)}
+                </span>
+                <span class="text-[10px] text-white/40 block mt-1">Harap hadir di lokasi 5 menit sebelum giliran Anda.</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="text-left">
+                  <span class="text-[10px] text-white/50 block">Barber Partner</span>
+                  <h4 class="font-display font-bold text-sm mt-0.5">${state.activeBooking.barber.name}</h4>
+                  <p class="text-xs text-white/70 mt-1 flex items-center gap-1">
+                    <i data-lucide="map-pin" class="text-primary w-3.5 h-3.5"></i> ${state.activeBooking.barber.distance} km dari lokasi Anda
+                  </p>
+                </div>
+
+                <div class="text-right">
+                  <span class="text-[10px] text-white/50 block">Jadwal Sesi</span>
+                  <h4 class="font-display font-bold text-sm mt-0.5">${state.activeBooking.date}</h4>
+                  <p class="text-xs text-white/70 mt-1 font-bold">${state.activeBooking.time} WIB</p>
+                </div>
+              </div>
+
+              <div class="border-t border-white/5 pt-4">
+                <span class="text-[10px] text-white/50 block mb-2 text-left">Layanan Grooming</span>
+                <div class="space-y-2">
+                  ${state.activeBooking.services.map(service => `
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="text-white/80">${service.name}</span>
+                      <span class="font-bold text-white">Rp${service.price.toLocaleString('id-ID')}</span>
+                    </div>
+                  `).join('')}
+                  ${state.activeBooking.discount > 0 ? `
+                    <div class="flex justify-between items-center text-xs text-emerald-400">
+                      <span>Promo Diskon</span>
+                      <span>-Rp${state.activeBooking.discount.toLocaleString('id-ID')}</span>
+                    </div>
+                  ` : ''}
+                  <div class="flex justify-between items-center text-sm font-bold border-t border-white/10 pt-2 mt-2">
+                    <span>Total Bayar</span>
+                    <span class="text-primary">Rp${state.activeBooking.total.toLocaleString('id-ID')}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 border-t border-white/10 p-4 grid grid-cols-2 gap-3">
+              <button
+                onclick="openMapDirections('${state.activeBooking.barber.name}')"
+                class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="map-pin" class="w-4 h-4"></i> Petunjuk Arah
+              </button>
+              <button
+                onclick="contactBarberWhatsApp()"
+                class="bg-primary hover:bg-primary-hover text-white font-bold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="message-square" class="w-4 h-4"></i> Hubungi Barber
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const historyHTML = `
+        <div class="space-y-4">
+          <h3 class="font-display font-bold text-lg text-titleColor text-left">Riwayat Booking</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.bookingsList.map((booking, idx) => `
+              <div class="bg-surface border border-borderColor rounded-2xl p-4 shadow-premium space-y-3">
+                <div class="flex justify-between items-center border-b border-slate-50 pb-2">
+                  <div class="text-left">
+                    <span class="text-[10px] text-bodyColor block">Barber Partner</span>
+                    <h4 class="font-display font-bold text-sm text-titleColor">${booking.barber.name}</h4>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-primary">
+                    Selesai
+                  </span>
+                </div>
+
+                <div class="text-left text-xs space-y-1">
+                  <p class="text-bodyColor"><strong class="text-titleColor">Jadwal:</strong> ${booking.date} • ${booking.time} WIB</p>
+                  <p class="text-bodyColor truncate"><strong class="text-titleColor">Layanan:</strong> ${booking.services.map(s => s.name).join(', ')}</p>
+                  <p class="text-bodyColor"><strong class="text-titleColor">Total:</strong> Rp${booking.total.toLocaleString('id-ID')}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            ${activeTicketHTML || '<div class="text-xs text-bodyColor p-6 bg-slate-50 rounded-2xl text-center border border-dashed border-slate-200">Tidak ada sesi aktif saat ini</div>'}
+          </div>
+          <div>
+            ${historyHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFavoritesPanel() {
+      const grid = document.getElementById('favorites-grid');
+      
+      const favorites = barbersData.filter(b => state.favoriteBarbers.includes(b.id));
+      if (favorites.length === 0) {
+        grid.outerHTML = `
+          <div id="favorites-grid" class="bg-surface border border-borderColor rounded-[32px] p-12 text-center max-w-xl mx-auto shadow-premium">
+            <p class="text-bodyColor">Belum ada barbershop favorit. Tambahkan lewat pencarian!</p>
+            <button onclick="switchTab('search')" class="mt-4 bg-primary text-white font-bold px-5 py-2.5 rounded-xl text-xs">Cari Barber</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.outerHTML = `
+        <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          ${favorites.map(barber => `
+            <div class="bg-surface border border-borderColor rounded-[24px] overflow-hidden shadow-premium p-4 flex gap-4 transition-all hover:scale-[1.01] hover:shadow-premium-hover">
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0">
+                <img src="${barber.image}" alt="${barber.name}" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col justify-between text-left">
+                <div>
+                  <h4 class="font-display font-bold text-sm text-titleColor truncate">${barber.name}</h4>
+                  <p class="text-[11px] text-bodyColor mt-0.5">${barber.rating} ★ (${barber.reviews} reviews)</p>
+                </div>
+                <button 
+                  onclick="selectBarberFromCard(${barber.id})"
+                  class="bg-primary text-white font-bold text-[10px] px-3 py-1.5 rounded-lg w-fit mt-2 transition-all hover:bg-primary-hover"
+                >
+                  Booking Lagi
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPaymentsPanel() {
+      document.getElementById('payments-wallet-balance').textContent = `Rp${state.walletBalance.toLocaleString('id-ID')}`;
+      document.getElementById('payments-points').textContent = state.points.toLocaleString('id-ID');
+      document.getElementById('payments-membership-status').textContent = `Status level: ${state.membershipStatus}`;
+
+      const list = document.getElementById('payments-ledger-list');
+      if (state.bookingsList.length === 0) {
+        list.innerHTML = `<p class="text-xs text-bodyColor text-center py-6">Belum ada transaksi di bulan ini.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.bookingsList.map(booking => `
+        <div class="flex justify-between items-center border-b border-slate-50 pb-2 text-xs">
+          <div class="text-left">
+            <h5 class="font-bold text-titleColor">Pembayaran Booking ${booking.barber.name}</h5>
+            <p class="text-[10px] text-bodyColor mt-0.5">${booking.date} • ${booking.timestamp} WIB</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-red-600">-Rp${booking.total.toLocaleString('id-ID')}</p>
+            <p class="text-[9px] text-emerald-600 font-medium">+${booking.pointsEarned} Poin</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPromoPanel() {
+      const grid = document.getElementById('promo-catalog-grid');
+      grid.innerHTML = promosData.map(promo => `
+        <div class="bg-surface border border-borderColor rounded-[24px] p-5 shadow-premium flex flex-col justify-between h-48 transition-all hover:shadow-premium-hover border-dashed border-2 hover:border-emerald-300">
+          <div class="text-left">
+            <div class="flex justify-between items-start">
+              <span class="text-[10px] bg-emerald-50 text-primary font-bold px-2 py-0.5 rounded-full">${promo.name}</span>
+              <span class="text-xs font-mono font-bold text-slate-700">${promo.code}</span>
+            </div>
+            <h4 class="font-display font-bold text-base text-titleColor mt-3">${promo.name}</h4>
+            <p class="text-xs text-bodyColor mt-1 leading-tight">${promo.desc}</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3 mt-3 flex justify-between items-center">
+            <span class="text-[9px] text-bodyColor">Min. trx: Rp${promo.minPurchase.toLocaleString('id-ID')}</span>
+            <button 
+              onclick="copyPromoCode('${promo.code}')"
+              class="bg-primary hover:bg-primary-hover text-white font-bold text-[10px] px-3.5 py-1.5 rounded-lg transition-all"
+            >
+              Salin Kode
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCheckoutModal() {
+      const body = document.getElementById('checkout-modal-body');
+      const subtotal = state.selectedServices.reduce((acc, curr) => acc + curr.price, 0);
+      const total = Math.max(0, subtotal - state.appliedDiscount);
+
+      // --- STEP 1: Schedule Selection ---
+      if (state.checkoutStep === 1) {
+        body.innerHTML = `
+          <div class="space-y-5">
+            ${state.checkoutError ? `
+              <div class="bg-red-50 border border-red-100 text-red-700 text-xs p-3.5 rounded-2xl font-semibold flex items-center gap-2">
+                <i data-lucide="info" class="text-red-500 w-4.5 h-4.5 flex-shrink-0"></i>
+                <span>${state.checkoutError}</span>
+              </div>
+            ` : ''}
+
+            <!-- Barber partner list selector -->
+            <div class="space-y-2 text-left">
+              <label class="text-xs font-bold text-titleColor block">Pilih Barber Partner</label>
+              <select 
+                id="modal-barber-select"
+                class="w-full bg-slate-50 border border-borderColor rounded-2xl p-3 text-xs text-titleColor focus:outline-none"
+                onchange="state.chosenBarber = barbersData.find(b => b.id == this.value)"
+              >
+                ${barbersData.map(b => `
+                  <option value="${b.id}" ${state.chosenBarber && state.chosenBarber.id === b.id ? 'selected' : ''}>
+                    ${b.name} (${b.distance} km - nunggu ${b.waitTime} mnt)
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+
+            <!-- Date Select -->
+            <div class="space-y-2 text-left">
+              <label class="text-xs font-bold text-titleColor block">Pilih Tanggal</label>
+              <div class="grid grid-cols-3 gap-2">
+                ${['Hari ini', 'Besok', 'Lusa'].map(d => {
+                  const active = state.chosenDate === d;
+                  return `
+                    <button
+                      onclick="state.chosenDate = '${d}'; renderCheckoutModal();"
+                      class="text-xs font-semibold py-2.5 rounded-xl border transition-all ${
+                        active 
+                          ? 'bg-primary text-white border-primary' 
+                          : 'bg-slate-50 border-borderColor text-bodyColor hover:bg-slate-100'
+                      }"
+                    >
+                      ${d}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Time Select -->
+            <div class="space-y-2 text-left">
+              <label class="text-xs font-bold text-titleColor block">Pilih Jam Sesi</label>
+              <div class="grid grid-cols-4 gap-2">
+                ${['09:00', '11:00', '13:00', '14:00', '15:00', '17:00', '19:00', '20:00'].map(t => {
+                  const active = state.chosenTime === t;
+                  return `
+                    <button
+                      onclick="state.chosenTime = '${t}'; renderCheckoutModal();"
+                      class="text-xs font-semibold py-2.5 rounded-xl border transition-all ${
+                        active 
+                          ? 'bg-primary text-white border-primary' 
+                          : 'bg-slate-50 border-borderColor text-bodyColor hover:bg-slate-100'
+                      }"
+                    >
+                      ${t}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button
+              onclick="setCheckoutStep(2)"
+              class="w-full bg-primary hover:bg-primary-hover text-white font-bold text-xs py-3.5 rounded-2xl transition-all shadow-md mt-4"
+            >
+              Lanjut Pilih Pembayaran
+            </button>
+          </div>
+        `;
+      } 
+      
+      // --- STEP 2: Voucher entry & payment ---
+      else if (state.checkoutStep === 2) {
+        body.innerHTML = `
+          <div class="space-y-5 text-left">
+            ${state.checkoutError ? `
+              <div class="bg-red-50 border border-red-100 text-red-700 text-xs p-3.5 rounded-2xl font-semibold flex items-center gap-2">
+                <i data-lucide="info" class="text-red-500 w-4.5 h-4.5 flex-shrink-0"></i>
+                <span>${state.checkoutError}</span>
+              </div>
+            ` : ''}
+
+            <!-- Bill Overview Card -->
+            <div class="bg-slate-50 border border-borderColor rounded-2xl p-4 text-xs space-y-2.5">
+              <div class="flex justify-between items-center text-titleColor font-semibold">
+                <span>Barber Pilihan</span>
+                <span>${state.chosenBarber ? state.chosenBarber.name : ''}</span>
+              </div>
+              <div class="flex justify-between items-center text-bodyColor">
+                <span>Jadwal Booking</span>
+                <span>${state.chosenDate}, ${state.chosenTime} WIB</span>
+              </div>
+              
+              <div class="border-t border-slate-200/60 pt-2.5 my-1 space-y-1.5">
+                ${state.selectedServices.map(s => `
+                  <div class="flex justify-between items-center text-bodyColor">
+                    <span>${s.name}</span>
+                    <span class="font-bold text-titleColor">Rp${s.price.toLocaleString('id-ID')}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${state.appliedDiscount > 0 ? `
+                <div class="flex justify-between items-center text-emerald-600 font-bold border-t border-slate-200/60 pt-2">
+                  <span>Diskon Promo (${state.appliedPromoName})</span>
+                  <span>-Rp${state.appliedDiscount.toLocaleString('id-ID')}</span>
+                </div>
+              ` : ''}
+
+              <div class="flex justify-between items-center font-bold text-sm text-primary border-t border-slate-200 pt-2">
+                <span>Total Tagihan</span>
+                <span>Rp${total.toLocaleString('id-ID')}</span>
+              </div>
+            </div>
+
+            <!-- Promo Input -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-titleColor block">Punya Kode Promo?</label>
+              <div class="flex gap-2">
+                <input 
+                  type="text" 
+                  id="promo-input-field"
+                  placeholder="Contoh: POTONGHEMAT" 
+                  value="${state.promoCodeInput}"
+                  class="bg-slate-50 border border-borderColor rounded-2xl px-4 py-2.5 text-xs text-titleColor flex-1 focus:outline-none uppercase"
+                />
+                <button 
+                  onclick="applyCheckoutPromo()"
+                  class="bg-slate-800 text-white hover:bg-slate-700 text-xs font-bold px-4 py-2.5 rounded-2xl transition-all"
+                >
+                  Terapkan
+                </button>
+              </div>
+              ${state.appliedDiscount > 0 ? `
+                <p class="text-[10px] text-primary font-bold">✓ Voucher berhasil digunakan!</p>
+              ` : ''}
+            </div>
+
+            <!-- Payment selection -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-titleColor block">Pilih Metode Pembayaran</label>
+              <div class="grid grid-cols-2 gap-3">
+                
+                <!-- GoPay -->
+                <label class="border rounded-2xl p-3 flex items-center justify-between cursor-pointer transition-all ${
+                  state.chosenPayment === 'gopay' ? 'border-primary bg-emerald-50/10' : 'border-borderColor hover:bg-slate-50'
+                }">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500 text-white font-bold text-[9px] flex items-center justify-center">GP</span>
+                    <div>
+                      <span class="text-xs font-bold block text-titleColor">GoPay</span>
+                      <span class="text-[9px] text-bodyColor block">Saldo: Rp${state.walletBalance.toLocaleString('id-ID')}</span>
+                    </div>
+                  </div>
+                  <input 
+                    type="radio" 
+                    name="payment" 
+                    value="gopay" 
+                    ${state.chosenPayment === 'gopay' ? 'checked' : ''}
+                    onchange="state.chosenPayment = 'gopay'; renderCheckoutModal();"
+                    class="accent-primary w-4.5 h-4.5 cursor-pointer"
+                  />
+                </label>
+
+                <!-- OVO -->
+                <label class="border rounded-2xl p-3 flex items-center justify-between cursor-pointer transition-all ${
+                  state.chosenPayment === 'ovo' ? 'border-primary bg-emerald-50/10' : 'border-borderColor hover:bg-slate-50'
+                }">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-purple-600 text-white font-bold text-[9px] flex items-center justify-center">OV</span>
+                    <span class="text-xs font-bold text-titleColor">OVO</span>
+                  </div>
+                  <input 
+                    type="radio" 
+                    name="payment" 
+                    value="ovo" 
+                    ${state.chosenPayment === 'ovo' ? 'checked' : ''}
+                    onchange="state.chosenPayment = 'ovo'; renderCheckoutModal();"
+                    class="accent-primary w-4.5 h-4.5 cursor-pointer"
+                  />
+                </label>
+
+                <!-- DANA -->
+                <label class="border rounded-2xl p-3 flex items-center justify-between cursor-pointer transition-all ${
+                  state.chosenPayment === 'dana' ? 'border-primary bg-emerald-50/10' : 'border-borderColor hover:bg-slate-50'
+                }">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-sky-500 text-white font-bold text-[9px] flex items-center justify-center">DN</span>
+                    <span class="text-xs font-bold text-titleColor">DANA</span>
+                  </div>
+                  <input 
+                    type="radio" 
+                    name="payment" 
+                    value="dana" 
+                    ${state.chosenPayment === 'dana' ? 'checked' : ''}
+                    onchange="state.chosenPayment = 'dana'; renderCheckoutModal();"
+                    class="accent-primary w-4.5 h-4.5 cursor-pointer"
+                  />
+                </label>
+
+                <!-- QRIS -->
+                <label class="border rounded-2xl p-3 flex items-center justify-between cursor-pointer transition-all ${
+                  state.chosenPayment === 'qris' ? 'border-primary bg-emerald-50/10' : 'border-borderColor hover:bg-slate-50'
+                }">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-red-500 text-white font-bold text-[8px] flex items-center justify-center">QR</span>
+                    <span class="text-xs font-bold text-titleColor">QRIS Instan</span>
+                  </div>
+                  <input 
+                    type="radio" 
+                    name="payment" 
+                    value="qris" 
+                    ${state.chosenPayment === 'qris' ? 'checked' : ''}
+                    onchange="state.chosenPayment = 'qris'; renderCheckoutModal();"
+                    class="accent-primary w-4.5 h-4.5 cursor-pointer"
+                  />
+                </label>
+
+              </div>
+            </div>
+
+            <!-- Footer Action buttons -->
+            <div class="grid grid-cols-2 gap-3 pt-4">
+              <button
+                onclick="setCheckoutStep(1)"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3.5 rounded-2xl transition-all"
+              >
+                Kembali
+              </button>
+              <button
+                onclick="confirmCheckoutPayment()"
+                ${state.isProcessingPayment ? 'disabled' : ''}
+                class="bg-primary hover:bg-primary-hover text-white font-bold text-xs py-3.5 rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                ${state.isProcessingPayment ? `
+                  <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Memproses...
+                ` : 'Bayar & Book Sekarang'}
+              </button>
+            </div>
+          </div>
+        `;
+      } 
+      
+      // --- STEP 3: Success Screen ---
+      else if (state.checkoutStep === 3) {
+        body.innerHTML = `
+          <div class="text-center py-6 space-y-5">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 border border-emerald-200 text-primary flex items-center justify-center mx-auto">
+              <i data-lucide="check-circle" class="w-10 h-10"></i>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display font-bold text-lg text-titleColor">Pembayaran Sukses!</h3>
+              <p class="text-xs text-bodyColor">Transaksi Anda berhasil dikonfirmasi. Tiket booking Anda kini aktif.</p>
+            </div>
+
+            <div class="bg-slate-50 border border-borderColor rounded-2xl p-4 text-xs font-semibold text-slate-700 text-left max-w-sm mx-auto space-y-1">
+              <p>✓ Tagihan lunas via ${state.chosenPayment.toUpperCase()}</p>
+              <p>✓ Level membership Anda mendapatkan penambahan poin.</p>
+            </div>
+
+            <button
+              onclick="closeCheckoutModal(); switchTab('bookings');"
+              class="bg-primary hover:bg-primary-hover text-white font-bold text-xs px-6 py-3.5 rounded-2xl transition-all shadow-md w-full max-w-sm"
+            >
+              Lihat Tiket Booking Saya
+            </button>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // --- Onload Initialization ---
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set active nav sidebar highlight
+      document.getElementById('nav-dashboard').classList.add('active-nav-item');
+      
+      // Set active nav bottom bar text color
+      document.getElementById('mobile-nav-dashboard').classList.add('text-primary');
+      document.getElementById('mobile-nav-dashboard').classList.remove('text-slate-400');
+      
+      renderAll();
+    });
+  </script>
+
+</body>
+</html>
